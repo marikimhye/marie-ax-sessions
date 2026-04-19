@@ -1,50 +1,47 @@
-# Claude Code 커스텀 커맨드
+# marie-ax-sessions
 
-Claude Code에서 `/명령어`로 실행할 수 있는 커스텀 커맨드 모음입니다.
+**7년차 스타트업 PO가 AI로 개인 · 팀의 일하는 방식을 바꾸는 실전 노하우**
 
-## 포함된 커맨드
+월급쟁이부자들 · ex-토스 · ex-쏘카
 
-| 커맨드 | 기능 | 언제 쓰나 |
-|--------|------|----------|
-| `/wrap` | 세션 마무리 — 작업 분석, 문서화 제안, 자동화 기회 탐지, 후속 작업 제안 | 작업 끝날 때 |
-| `/handoff` | 핸드오프 문서 생성 — 다음 세션에서 맥락 이어가기 | 대화가 길어질 때 |
+- Obsidian Vault + Claude Code로 **AI 세컨드브레인**을 구축하였습니다
+- **AX 세션**을 통해 개인·팀이 AI로 **멀티플 생산성** 내는 법을 공유하고 있습니다
 
-## 설치 방법
+---
 
-### 1. 이 repo 다운로드
+## 🎤 Sessions
 
-**방법 A) git clone**
-```bash
-git clone https://github.com/marikimhye/claude-code-commands.git
-```
+| 날짜 | 세션명 | 자료 |
+|------|--------|------|
+| 2026-04-19 | AX 세션 — Claude Code 환경셋팅 & 세컨드브레인 | [바로가기](sessions/2026-04-19_AX세션_ClaudeCode/) |
 
-**방법 B) ZIP 다운로드**
-- 이 페이지 상단의 초록색 `<> Code` 버튼 → `Download ZIP` → 압축 해제
+> 세션 자료는 **참석자에게 공유된 비밀번호**로 열람 가능합니다.
+> 동료와 자유롭게 공유하셔도 됩니다 🙌
 
-### 2. commands 폴더에 파일 복사
+---
 
-```bash
-# commands 폴더가 없으면 먼저 생성
-mkdir -p ~/.claude/commands
+## 🛠 Free Resources
 
-# 파일 복사
-cp claude-code-commands/commands/wrap.md ~/.claude/commands/
-cp claude-code-commands/commands/handoff.md ~/.claude/commands/
-```
+누구나 자유롭게 사용할 수 있는 자료들입니다.
 
-### 3. Claude Code 재시작
+- [`commands/`](commands/) — Claude Code 커스텀 커맨드 (/wrap, /handoff 등)
+- [`templates/`](templates/) — PRD 등 기획 템플릿
 
-VS Code (또는 Antigravity)에서 Claude Code 채팅창을 닫았다가 다시 열면 적용됩니다.
+---
 
-### 4. 실행
+## 📮 Contact
 
-```
-/wrap        ← 세션 마무리
-/handoff     ← 핸드오프 문서 생성
-```
+- 📧 marikimhye@gmail.com
+- 💼 [LinkedIn](https://www.linkedin.com/in/marikimhye/)
 
-## 참고
+---
 
-- Claude Code는 **Claude Pro 이상** 구독이 필요합니다.
-- 커맨드 파일은 `~/.claude/commands/` 폴더에 넣으면 모든 프로젝트에서 사용 가능합니다.
-- 특정 프로젝트에서만 쓰고 싶다면 프로젝트 폴더 안에 `.claude/commands/` 폴더를 만들어 넣으세요.
+## About marie
+
+**경력**
+- **Product Owner**, 월급쟁이부자들 — 커뮤니티스쿼드 리드, 트래픽 AU 60% 개선 (60만→100만)
+- **Product Owner**, 토스플레이스 — 토스 테이블오더 신규 론칭 및 PMF 발굴
+- **Product Manager**, SOCAR — 쏘카 편도 서비스 신규 론칭, 1년간 예약건수 200% 성장
+
+**Daily Stack**
+Claude Code · Antigravity · Superwhisper · Obsidian · BigQuery · GitHub
