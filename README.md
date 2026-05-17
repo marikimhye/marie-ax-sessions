@@ -26,7 +26,6 @@
 누구나 자유롭게 사용할 수 있는 자료들입니다.
 
 - [`commands/`](commands/) — Claude Code 커스텀 커맨드 (/wrap, /handoff 등)
-- [`templates/`](templates/) — PRD 등 기획 템플릿
 
 ---
 
