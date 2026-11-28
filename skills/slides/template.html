@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{TITLE}}</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+
+<!-- {{PASSWORD_GATE_CSS}} -->
+<style>
+  #password-gate {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: #1A1A1A; z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Pretendard', -apple-system, sans-serif;
+  }
+  #password-gate.hidden { display: none; }
+  .pw-box { text-align: center; color: #fff; }
+  .pw-box h2 { font-size: 22px; margin-bottom: 8px; }
+  .pw-box p { font-size: 14px; color: #999; margin-bottom: 24px; }
+  .pw-box input {
+    padding: 12px 20px; font-size: 16px; border: 2px solid #333; border-radius: 8px;
+    background: #222; color: #fff; outline: none; width: 240px; text-align: center;
+    font-family: 'Pretendard', sans-serif;
+  }
+  .pw-box input:focus { border-color: var(--key, #AF3038); }
+  .pw-box .error { color: var(--key, #AF3038); font-size: 13px; margin-top: 12px; display: none; }
+</style>
+<!-- {{/PASSWORD_GATE_CSS}} -->
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ===== Design System Variables ===== */
+  :root {
+    --key: {{KEY_COLOR}};         /* default: #AF3038 */
+    --key-light: {{KEY_LIGHT}};   /* default: #F5E0E1 */
+    --key-bg: {{KEY_BG}};         /* default: #FFF5F5 */
+    --text: #222222;
+    --text-light: #666666;
+    --bg: #FFFFFF;
+    --bg-dark: #1A1A1A;
+    --bg-gray: #F5F5F5;
+    --border: #E0E0E0;
+  }
+
+  /* ===== Base ===== */
+  body {
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    color: var(--text);
+    background: var(--bg-dark);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  .slide-container {
+    width: 100vw; height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ===== Slide ===== */
+  .slide {
+    display: none;
+    width: 1280px; height: 720px;
+    min-width: 1280px; min-height: 720px;
+    background: var(--bg);
+    position: relative; overflow: hidden;
+    border-radius: 4px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .slide.active { display: flex; }
+  .slide.dark { background: var(--bg-dark); color: #fff; }
+  .slide.key-bg { background: var(--key); color: #fff; }
+
+  /* ===== Navigation ===== */
+  .nav {
+    position: fixed; bottom: 20px; right: 30px;
+    display: flex; gap: 12px; align-items: center; z-index: 100;
+  }
+  .nav button {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #fff; width: 40px; height: 40px;
+    border-radius: 50%; cursor: pointer; font-size: 16px;
+    transition: all 0.2s;
+  }
+  .nav button:hover { background: rgba(255,255,255,0.3); }
+  .nav .counter {
+    color: rgba(255,255,255,0.6); font-size: 14px;
+    min-width: 60px; text-align: center;
+  }
+
+  /* ===== Progress Bar ===== */
+  .progress {
+    position: fixed; top: 0; left: 0; height: 3px;
+    background: var(--key); transition: width 0.3s ease; z-index: 100;
+  }
+
+  /* ===== Logo ===== */
+  .logo {
+    position: absolute; top: 24px; right: 32px;
+    font-size: 11px; color: var(--text-light);
+    font-weight: 600; letter-spacing: -0.3px;
+  }
+  .slide.dark .logo, .slide.key-bg .logo { color: rgba(255,255,255,0.6); }
+
+  /* ===== Slide Layouts ===== */
+  .slide-inner {
+    width: 100%; height: 100%; padding: 60px 72px;
+    display: flex; flex-direction: column;
+  }
+  .slide-inner.center {
+    align-items: center; justify-content: center; text-align: center;
+  }
+
+  /* ===== Typography ===== */
+  h1 { font-size: 48px; font-weight: 800; line-height: 1.3; letter-spacing: -1.5px; }
+  h2 { font-size: 36px; font-weight: 700; line-height: 1.35; letter-spacing: -1px; margin-bottom: 16px; }
+  h3 { font-size: 24px; font-weight: 700; line-height: 1.4; letter-spacing: -0.5px; margin-bottom: 12px; }
+  .subtitle { font-size: 20px; color: var(--text-light); margin-top: 16px; line-height: 1.5; }
+  .slide.dark .subtitle { color: rgba(255,255,255,0.7); }
+  p { font-size: 18px; line-height: 1.7; }
+  .highlight { color: var(--key); font-weight: 700; }
+  .underline { border-bottom: 3px solid var(--key); padding-bottom: 2px; }
+
+  /* ===== Section Label ===== */
+  .section-label {
+    display: inline-block; background: var(--key); color: #fff;
+    font-size: 14px; font-weight: 700; padding: 6px 16px;
+    border-radius: 4px; margin-bottom: 20px;
+  }
+  .slide.dark .section-label { background: #fff; color: var(--key); }
+
+  /* ===== Cards ===== */
+  .card { background: var(--bg-gray); border-radius: 12px; padding: 24px 28px; }
+  .card.bordered { background: #fff; border: 2px solid var(--border); }
+  .card.key-card { background: var(--key-bg); border: 2px solid var(--key); }
+
+  /* ===== Grid ===== */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+  /* ===== Table ===== */
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th { background: var(--bg-dark); color: #fff; padding: 10px 14px; text-align: center; font-weight: 600; }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--border); text-align: center; }
+  tr:nth-child(even) td { background: var(--bg-gray); }
+  .table-highlight td { background: var(--key-light) !important; font-weight: 600; }
+
+  /* ===== Metric Box ===== */
+  .metric-box { text-align: center; padding: 20px; }
+  .metric-value { font-size: 42px; font-weight: 800; color: var(--key); line-height: 1; }
+  .metric-label { font-size: 14px; color: var(--text-light); margin-top: 8px; }
+
+  /* ===== Quote ===== */
+  .quote {
+    background: var(--bg-gray); border-left: 4px solid var(--key);
+    padding: 24px 28px; border-radius: 0 12px 12px 0;
+    font-size: 18px; line-height: 1.7;
+  }
+
+  /* ===== Dark Quote ===== */
+  .dark-quote {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 12px; padding: 24px 28px;
+    font-size: 20px; line-height: 1.7; color: rgba(255,255,255,0.9);
+  }
+
+  /* ===== Tag ===== */
+  .tag {
+    display: inline-block; background: var(--key-light); color: var(--key);
+    font-size: 13px; font-weight: 600; padding: 4px 12px;
+    border-radius: 20px; margin-right: 6px; margin-bottom: 6px;
+  }
+
+  /* ===== VS Comparison ===== */
+  .vs-container {
+    display: grid; grid-template-columns: 1fr auto 1fr;
+    gap: 20px; align-items: stretch;
+  }
+  .vs-divider {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 800; color: var(--text-light);
+  }
+
+  /* ===== Checklist ===== */
+  .checklist { list-style: none; padding: 0; }
+  .checklist li {
+    padding: 10px 0; font-size: 17px; line-height: 1.5;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .checklist li::before {
+    content: ''; display: inline-block; width: 8px; height: 8px;
+    background: var(--key); border-radius: 50%; margin-top: 8px; flex-shrink: 0;
+  }
+
+  /* ===== Number Circle ===== */
+  .num-circle {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; background: var(--key); color: #fff;
+    border-radius: 50%; font-weight: 700; font-size: 16px; flex-shrink: 0;
+  }
+
+  /* ===== Flow Arrow (Horizontal) ===== */
+  .flow-arrow {
+    display: flex; align-items: center; justify-content: center; gap: 16px;
+  }
+  .flow-arrow .arrow { font-size: 28px; color: var(--key); font-weight: 700; }
+  .flow-box {
+    background: var(--bg-gray); border: 2px solid var(--border);
+    border-radius: 12px; padding: 16px 24px; text-align: center;
+    font-weight: 600; font-size: 16px; min-width: 140px;
+  }
+  .flow-box.active-box { background: var(--key); border-color: var(--key); color: #fff; }
+
+  /* ===== Flow Vertical ===== */
+  .flow-vertical {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .flow-vertical .flow-step {
+    background: var(--bg-gray); border: 2px solid var(--border);
+    border-radius: 10px; padding: 12px 24px; font-size: 15px;
+    font-weight: 600; text-align: center; min-width: 320px;
+  }
+  .flow-vertical .flow-step.step-key { background: var(--key); border-color: var(--key); color: #fff; }
+  .flow-vertical .flow-step.step-success { background: #e8f5e9; border-color: #4caf50; color: #2e7d32; }
+  .flow-vertical .flow-step.step-fail { background: #fce4ec; border-color: #e53935; color: #c62828; }
+  .flow-vertical .flow-down { font-size: 20px; color: var(--text-light); }
+  .flow-vertical .flow-branch {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    width: 100%; max-width: 500px;
+  }
+
+  /* ===== Formula ===== */
+  .formula {
+    background: var(--bg-dark); color: #fff; padding: 20px 32px;
+    border-radius: 12px; font-size: 24px; font-weight: 700;
+    text-align: center; letter-spacing: 1px;
+  }
+  .formula .op { color: var(--key); margin: 0 8px; font-size: 28px; }
+  .formula .eq { color: #ffd700; margin: 0 12px; }
+
+  /* ===== Slack Mock ===== */
+  .slack-mock {
+    background: #1a1d21; border-radius: 12px; padding: 24px;
+    color: #d1d2d3; font-family: 'Pretendard', sans-serif;
+    font-size: 14px; line-height: 1.6; max-width: 480px;
+  }
+  .slack-mock .bot-name { color: #fff; font-weight: 700; font-size: 15px; }
+  .slack-mock .bot-tag {
+    background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.5);
+    font-size: 11px; padding: 2px 6px; border-radius: 4px; margin-left: 6px;
+  }
+  .slack-mock .indicator-pass { color: #2eb67d; }
+  .slack-mock .indicator-fail { color: #e01e5a; }
+  .slack-mock a { color: #1d9bd1; text-decoration: none; }
+  .slack-mock .tip {
+    margin-top: 12px; padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.1); color: #e8e8e8;
+  }
+
+  /* ===== Header with Line ===== */
+  .header-line { display: flex; align-items: center; gap: 16px; margin-bottom: 32px; }
+  .header-line h2 { margin-bottom: 0; }
+  .header-line::after { content: ''; flex: 1; height: 2px; background: var(--border); }
+
+  /* ===== Bar Chart ===== */
+  .bar-chart { display: flex; align-items: flex-end; gap: 24px; height: 220px; padding: 0 20px; }
+  .bar-item {
+    display: flex; flex-direction: column; align-items: center;
+    flex: 1; height: 100%; justify-content: flex-end;
+  }
+  .bar {
+    width: 60px; background: var(--key); border-radius: 6px 6px 0 0;
+    transition: height 0.5s ease; position: relative; min-height: 4px;
+  }
+  .bar.gray { background: #ccc; }
+  .bar-value { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+  .bar-label { font-size: 13px; color: var(--text-light); margin-top: 8px; text-align: center; line-height: 1.3; }
+
+  /* ===== Funnel ===== */
+  .funnel { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .funnel-step {
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600; color: #fff; border-radius: 8px;
+    padding: 14px; text-align: center; font-size: 15px; line-height: 1.3;
+  }
+  .funnel-arrow { font-size: 20px; color: var(--text-light); }
+
+  /* ===== Venn Diagram ===== */
+  .venn-container {
+    display: flex; align-items: center; justify-content: center;
+    flex: 1; position: relative;
+  }
+  .venn-circle {
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    text-align: center; font-weight: 700; position: absolute;
+  }
+
+  /* ===== Nested Circles ===== */
+  .nested-circles { position: relative; width: 500px; height: 380px; }
+  .nest-circle {
+    position: absolute; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; text-align: center; line-height: 1.3;
+  }
+
+  /* ===== Cam Safe Zone ===== */
+  .cam-safe-zone { position: absolute; bottom: 0; right: 0; width: 200px; height: 160px; }
+
+  /* ===== Animations ===== */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .slide.active .animate { animation: fadeInUp 0.5s ease forwards; }
+  .slide.active .delay-1 { animation-delay: 0.15s; opacity: 0; }
+  .slide.active .delay-2 { animation-delay: 0.3s; opacity: 0; }
+  .slide.active .delay-3 { animation-delay: 0.45s; opacity: 0; }
+  .slide.active .delay-4 { animation-delay: 0.6s; opacity: 0; }
+</style>
+</head>
+<body>
+
+<!-- {{PASSWORD_GATE_HTML}} -->
+<div id="password-gate">
+  <div class="pw-box">
+    <h2>🔒 비밀번호를 입력하세요</h2>
+    <p>내부 공유용 발표자료입니다</p>
+    <input type="password" id="pw-input" placeholder="비밀번호" autofocus>
+    <div class="error" id="pw-error">비밀번호가 틀렸습니다</div>
+  </div>
+</div>
+<!-- {{/PASSWORD_GATE_HTML}} -->
+
+<div class="progress" id="progress"></div>
+
+<div class="slide-container">
+
+<!-- ==================== SLIDES GO HERE ==================== -->
+{{SLIDES}}
+<!-- ==================== /SLIDES ==================== -->
+
+</div>
+
+<!-- Navigation -->
+<div class="nav">
+  <button onclick="prevSlide()">&#8592;</button>
+  <span class="counter" id="counter">1 / {{TOTAL}}</span>
+  <button onclick="nextSlide()">&#8594;</button>
+</div>
+
+<script>
+const slides = Array.from(document.querySelectorAll('.slide'));
+const total = slides.length;
+let current = 0;
+
+function showSlide(idx) {
+  slides.forEach(s => s.classList.remove('active'));
+  slides[idx].classList.add('active');
+  document.getElementById('counter').textContent = (idx + 1) + ' / ' + total;
+  document.getElementById('progress').style.width = ((idx + 1) / total * 100) + '%';
+}
+
+function nextSlide() {
+  if (current < total - 1) { current++; showSlide(current); }
+}
+
+function prevSlide() {
+  if (current > 0) { current--; showSlide(current); }
+}
+
+document.addEventListener('keydown', function(e) {
+  if (document.getElementById('pw-input') === document.activeElement) return;
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+    e.preventDefault(); nextSlide();
+  }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+    e.preventDefault(); prevSlide();
+  }
+  if (e.key === 'f' || e.key === 'F') {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen();
+    } else {
+      document.exitFullscreen();
+    }
+  }
+});
+
+// Touch support
+let touchStartX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const diff = touchStartX - e.changedTouches[0].clientX;
+  if (diff > 50) nextSlide();
+  if (diff < -50) prevSlide();
+});
+
+showSlide(0);
+
+// {{PASSWORD_JS}}
+const PASSWORD = '{{PASSWORD}}';
+const gate = document.getElementById('password-gate');
+const pwInput = document.getElementById('pw-input');
+const pwError = document.getElementById('pw-error');
+
+if (sessionStorage.getItem('auth') === 'ok') {
+  gate.classList.add('hidden');
+}
+
+pwInput.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    if (pwInput.value === PASSWORD) {
+      sessionStorage.setItem('auth', 'ok');
+      gate.classList.add('hidden');
+    } else {
+      pwError.style.display = 'block';
+      pwInput.value = '';
+    }
+  }
+  e.stopPropagation();
+});
+// {{/PASSWORD_JS}}
+</script>
+
+</body>
+</html>
