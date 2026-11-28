@@ -24,10 +24,10 @@ Claude Code에서 `/이름`으로 불러 쓰는 스킬 모음입니다. 비개�
 
 ```bash
 # 하나만
-npx skills add marikimhye/marie-ax-sessions -s handoff -g -y
+npx skills add marikimhye/marie-ax-sessions -s handoff -g -a claude-code -y
 
 # 여러 개
-npx skills add marikimhye/marie-ax-sessions -s handoff -s skill-create -g -y
+npx skills add marikimhye/marie-ax-sessions -s handoff -s skill-create -g -a claude-code -y
 
 # 설치할 수 있는 목록 보기
 npx skills add marikimhye/marie-ax-sessions -l
